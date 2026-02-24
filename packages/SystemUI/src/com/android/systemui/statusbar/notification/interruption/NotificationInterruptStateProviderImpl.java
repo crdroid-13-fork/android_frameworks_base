@@ -39,6 +39,7 @@ import android.telecom.TelecomManager;
 import com.android.internal.annotations.VisibleForTesting;
 import com.android.internal.logging.UiEvent;
 import com.android.internal.logging.UiEventLogger;
+import com.android.systemui.axdynamicbar.domain.AxDynamicBarSettings;
 import com.android.systemui.dagger.SysUISingleton;
 import com.android.systemui.dagger.qualifiers.Main;
 import com.android.systemui.plugins.statusbar.StatusBarStateController;
@@ -78,6 +79,7 @@ public class NotificationInterruptStateProviderImpl implements NotificationInter
     private final KeyguardNotificationVisibilityProvider mKeyguardNotificationVisibilityProvider;
     private final UiEventLogger mUiEventLogger;
     private final UserTracker mUserTracker;
+    private final AxDynamicBarSettings mAxDynamicBarSettings;
 
     @VisibleForTesting
     protected boolean mUseHeadsUp = false;
@@ -130,10 +132,12 @@ public class NotificationInterruptStateProviderImpl implements NotificationInter
             NotifPipelineFlags flags,
             KeyguardNotificationVisibilityProvider keyguardNotificationVisibilityProvider,
             UiEventLogger uiEventLogger,
-            UserTracker userTracker) {
+            UserTracker userTracker,
         mContext = context;
         mTm = (TelecomManager) context.getSystemService(Context.TELECOM_SERVICE);
         mContentResolver = contentResolver;
+            AxDynamicBarSettings axDynamicBarSettings) {
+        mAxDynamicBarSettings = axDynamicBarSettings;
         mPowerManager = powerManager;
         mBatteryController = batteryController;
         mAmbientDisplayConfiguration = ambientDisplayConfiguration;
@@ -442,6 +446,10 @@ public class NotificationInterruptStateProviderImpl implements NotificationInter
                     return false;
                 }
             }
+
+        if (mAxDynamicBarSettings.isNotificationEventsActive()) {
+            if (log) mLogger.logNoHeadsUpFeatureDisabled();
+            return false;
         }
 
         if (!canAlertCommon(entry, log)) {

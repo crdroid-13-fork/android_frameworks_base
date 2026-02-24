@@ -30,6 +30,7 @@ import android.os.UserManager;
 import android.provider.Settings;
 import android.util.MathUtils;
 import android.view.View;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.VisibleForTesting;
@@ -64,6 +65,7 @@ import com.android.systemui.statusbar.policy.BatteryController;
 import com.android.systemui.statusbar.policy.ConfigurationController;
 import com.android.systemui.statusbar.policy.KeyguardStateController;
 import com.android.systemui.statusbar.policy.UserInfoController;
+import com.android.systemui.axdynamicbar.ui.AxDynamicBarChipViewModel;
 import com.android.systemui.user.ui.viewmodel.StatusBarUserChipViewModel;
 import com.android.systemui.util.ViewController;
 import com.android.systemui.util.settings.SecureSettings;
@@ -118,6 +120,7 @@ public class KeyguardStatusBarViewController extends ViewController<KeyguardStat
     private final Executor mMainExecutor;
     private final Object mLock = new Object();
     private final KeyguardLogger mLogger;
+    private final AxDynamicBarChipViewModel mAxDynamicBarChipViewModel;
 
     private final ConfigurationController.ConfigurationListener mConfigurationListener =
             new ConfigurationController.ConfigurationListener() {
@@ -283,7 +286,8 @@ public class KeyguardStatusBarViewController extends ViewController<KeyguardStat
             SecureSettings secureSettings,
             CommandQueue commandQueue,
             @Main Executor mainExecutor,
-            KeyguardLogger logger
+            KeyguardLogger logger,
+            AxDynamicBarChipViewModel axDynamicBarChipViewModel
     ) {
         super(view);
         mCarrierTextController = carrierTextController;
@@ -307,6 +311,7 @@ public class KeyguardStatusBarViewController extends ViewController<KeyguardStat
         mCommandQueue = commandQueue;
         mMainExecutor = mainExecutor;
         mLogger = logger;
+        mAxDynamicBarChipViewModel = axDynamicBarChipViewModel;
 
         mFirstBypassAttempt = mKeyguardBypassController.getBypassEnabled();
         mKeyguardStateController.addCallback(
@@ -368,6 +373,18 @@ public class KeyguardStatusBarViewController extends ViewController<KeyguardStat
                 UserHandle.USER_ALL);
         updateUserSwitcher();
         onThemeChanged();
+        TextView carrierLabel = mView.findViewById(R.id.keyguard_carrier_text);
+        if (carrierLabel != null) {
+            carrierLabel.addTextChangedListener(new android.text.TextWatcher() {
+                @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+                @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+                @Override public void afterTextChanged(android.text.Editable s) {
+                    mAxDynamicBarChipViewModel.updateKeyguardCarrierText(s.toString());
+                }
+            });
+            mAxDynamicBarChipViewModel.updateKeyguardCarrierText(
+                    carrierLabel.getText().toString());
+        }
     }
 
     @Override
