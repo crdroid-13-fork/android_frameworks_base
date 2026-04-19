@@ -197,5 +197,6 @@
 
     <!-- Dynamic Bar -->
     <item type="id" name="ax_dynamic_bar_keyguard_chip" />
+    <item type="id" name="ax_dynamic_bar_expanded_top_barrier" />
 </resources>
 
