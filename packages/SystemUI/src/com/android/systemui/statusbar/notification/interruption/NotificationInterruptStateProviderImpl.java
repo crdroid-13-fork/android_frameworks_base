@@ -132,10 +132,6 @@ public class NotificationInterruptStateProviderImpl implements NotificationInter
             NotifPipelineFlags flags,
             KeyguardNotificationVisibilityProvider keyguardNotificationVisibilityProvider,
             UiEventLogger uiEventLogger,
-            UserTracker userTracker,
-        mContext = context;
-        mTm = (TelecomManager) context.getSystemService(Context.TELECOM_SERVICE);
-        mContentResolver = contentResolver;
             AxDynamicBarSettings axDynamicBarSettings) {
         mAxDynamicBarSettings = axDynamicBarSettings;
         mPowerManager = powerManager;
@@ -149,6 +145,9 @@ public class NotificationInterruptStateProviderImpl implements NotificationInter
         mKeyguardNotificationVisibilityProvider = keyguardNotificationVisibilityProvider;
         mUiEventLogger = uiEventLogger;
         mUserTracker = userTracker;
+        mContext = context;
+        mTm = (TelecomManager) context.getSystemService(Context.TELECOM_SERVICE);
+        mContentResolver = contentResolver;
         ContentObserver headsUpObserver = new ContentObserver(mainHandler) {
             @Override
             public void onChange(boolean selfChange) {
